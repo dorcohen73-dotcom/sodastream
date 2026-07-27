@@ -1,7 +1,9 @@
 /**
- * SodaStream Tycoon - Game Engine (Grammar & Gender Alignment Fix)
- * מנוע המשחק - סודהסטרים טייקון
+ * SodaStream Tycoon - Game Engine (Real Global Leaderboard & Live Online Sync)
+ * מנוע המשחק - סודהסטרים טייקון (נתוני אמת אונליין בלבד)
  */
+
+const GLOBAL_LEADERBOARD_API = 'https://jsonblob.com/api/jsonBlob/019fa44b-60c4-78fa-ac6b-cdcf71258d65';
 
 class GameAudioEngine {
     constructor() {
@@ -448,14 +450,6 @@ class SodaStreamTycoonGame {
         this.bgBubbles = null;
         this.warningTimeout = null;
 
-        this.defaultLeaderboard = [
-            { name: 'NoaSparkle', score: 98560, isBot: true },
-            { name: 'FizzMaster', score: 75430, isBot: true },
-            { name: 'BubbleKing', score: 63210, isBot: true },
-            { name: 'AquaQueen', score: 40890, isBot: true },
-            { name: 'SodaLegend', score: 32450, isBot: true }
-        ];
-
         this.draggedFlavor = null;
         this.fizzInProgress = false;
     }
@@ -502,7 +496,7 @@ class SodaStreamTycoonGame {
 
         this.bindEvents();
         this.updateUI();
-        this.updateLeaderboardUI();
+        this.fetchAndRenderGlobalLeaderboard();
 
         if (!localStorage.getItem('sodastream_played_before')) {
             this.showModal('instructions-modal');
@@ -675,6 +669,11 @@ class SodaStreamTycoonGame {
         this.patienceUpdateInterval = setInterval(() => {
             this.updateCustomersPatience();
         }, 100);
+
+        // רענון טבלת מובילים אונליין כל 30 שניות
+        setInterval(() => {
+            this.fetchAndRenderGlobalLeaderboard();
+        }, 30000);
     }
 
     spawnCustomer() {
@@ -708,7 +707,6 @@ class SodaStreamTycoonGame {
 
         const customerId = 'cust_' + Date.now() + '_' + Math.floor(Math.random() * 1000);
 
-        // בחירת מגדר, שם ותמונה מותאמת באופן מדויק
         const ts = Date.now();
         let avatarImg = '';
         let gender = 'female';
@@ -1391,17 +1389,50 @@ class SodaStreamTycoonGame {
         }
     }
 
-    updateLeaderboardUI() {
-        let scores = this.getLeaderboardScores();
+    async fetchAndRenderGlobalLeaderboard() {
         const ul = document.getElementById('leaderboard-list-ul');
         if (!ul) return;
+
+        let scores = [];
+
+        try {
+            const response = await fetch(GLOBAL_LEADERBOARD_API);
+            if (response.ok) {
+                scores = await response.json();
+            }
+        } catch (e) {
+            console.warn("Unable to fetch online leaderboard, using local cache:", e);
+            const cached = localStorage.getItem('sodastream_real_leaderboard');
+            if (cached) {
+                try { scores = JSON.parse(cached); } catch (err) {}
+            }
+        }
+
+        if (!Array.isArray(scores)) scores = [];
+
+        // מיון יורד לפי ניקוד אמת
+        scores.sort((a, b) => b.score - a.score);
+
         ul.innerHTML = '';
 
-        scores.forEach((entry, i) => {
+        if (scores.length === 0) {
+            ul.innerHTML = `
+                <div style="text-align:center; padding: 25px 10px; color: var(--text-secondary); font-size: 12px; font-weight: 700; line-height: 1.6;">
+                    🏆<br>אין עדיין שיאים בלוח המובילים האמיתי!<br>
+                    <span style="color: var(--color-terra); font-weight:800;">היו הראשונים לשחק ולשבור שיא!</span>
+                </div>
+            `;
+            return;
+        }
+
+        const currentPlayerName = localStorage.getItem('sodastream_player_name') || '';
+
+        scores.slice(0, 5).forEach((entry, i) => {
             const li = document.createElement('li');
             li.className = 'leaderboard-item';
             
-            if (entry.isPlayer) {
+            const isCurrentPlayer = currentPlayerName && entry.name === currentPlayerName;
+            if (isCurrentPlayer) {
                 li.classList.add('player-highlight');
             }
 
@@ -1413,23 +1444,81 @@ class SodaStreamTycoonGame {
             li.innerHTML = `
                 <div class="rank-name-box">
                     <span class="rank-num">${medal || `${i + 1}.`}</span>
-                    <span>${entry.name}</span>
+                    <span style="font-weight: 800; color: #ffffff;">${entry.name}</span>
                 </div>
-                <span class="leaderboard-score">${entry.score.toLocaleString()}</span>
+                <span class="leaderboard-score" style="color: #ffd54f; font-weight: 800;">${entry.score.toLocaleString()}</span>
             `;
             ul.appendChild(li);
         });
     }
 
-    getLeaderboardScores() {
-        const stored = localStorage.getItem('sodastream_leaderboard');
-        if (stored) {
-            try {
-                return JSON.parse(stored);
-            } catch (e) {}
+    async savePlayerScore() {
+        const nameInput = document.getElementById('player-name-input');
+        const name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'שחקן אנונימי';
+        
+        localStorage.setItem('sodastream_player_name', name);
+        const totalScore = this.getTotalScore();
+
+        const saveBtn = document.getElementById('save-score-btn');
+        if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'שומר אונליין... ⏳';
         }
-        localStorage.setItem('sodastream_leaderboard', JSON.stringify(this.defaultLeaderboard));
-        return this.defaultLeaderboard;
+
+        let scores = [];
+        try {
+            const getRes = await fetch(GLOBAL_LEADERBOARD_API);
+            if (getRes.ok) {
+                scores = await getRes.json();
+            }
+        } catch (e) {}
+
+        if (!Array.isArray(scores)) scores = [];
+
+        // הוספת/עדכון שיא השחקן האמיתי
+        const existingIdx = scores.findIndex(s => s.name === name);
+        if (existingIdx !== -1) {
+            if (totalScore > scores[existingIdx].score) {
+                scores[existingIdx].score = totalScore;
+                scores[existingIdx].date = new Date().toISOString();
+            }
+        } else {
+            scores.push({
+                name: name,
+                score: totalScore,
+                date: new Date().toISOString()
+            });
+        }
+
+        scores.sort((a, b) => b.score - a.score);
+        scores = scores.slice(0, 10);
+
+        // שמירה מקומית כגיבוי
+        localStorage.setItem('sodastream_real_leaderboard', JSON.stringify(scores));
+
+        // שמירה אונליין במסד הנתונים הגלובלי בזמן אמת!
+        try {
+            await fetch(GLOBAL_LEADERBOARD_API, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(scores)
+            });
+        } catch (e) {
+            console.warn("Online save failed, saved locally:", e);
+        }
+
+        sfx.playCashRegister();
+        this.fetchAndRenderGlobalLeaderboard();
+
+        if (saveBtn) {
+            saveBtn.textContent = 'נשמר בהצלחה! ✓';
+        }
+
+        const workspace = document.querySelector('.workspace-panel');
+        this.addFloatingText(workspace, 'השיא נשמר בלוח המובילים העולמי! 🏆', 'var(--color-success)');
     }
 
     triggerGameOver() {
@@ -1454,32 +1543,6 @@ class SodaStreamTycoonGame {
         this.renderCustomers();
 
         this.showModal('gameover-modal');
-    }
-
-    savePlayerScore() {
-        const nameInput = document.getElementById('player-name-input');
-        const name = (nameInput && nameInput.value.trim()) ? nameInput.value.trim() : 'שחקן אנונימי';
-        
-        let scores = this.getLeaderboardScores();
-        const totalScore = this.getTotalScore();
-
-        scores.push({
-            name: name,
-            score: totalScore,
-            isPlayer: true
-        });
-
-        scores.sort((a, b) => b.score - a.score);
-        scores = scores.slice(0, 5);
-
-        localStorage.setItem('sodastream_leaderboard', JSON.stringify(scores));
-        this.updateLeaderboardUI();
-
-        const saveBtn = document.getElementById('save-score-btn');
-        if (saveBtn) {
-            saveBtn.disabled = true;
-            saveBtn.textContent = 'נשמר ✓';
-        }
     }
 
     resetGame() {
