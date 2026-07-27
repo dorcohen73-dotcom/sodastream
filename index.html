@@ -113,9 +113,9 @@
                 </div>
             </section>
 
-            <!-- עמודה מרכזית: עמדת ההכנה וההגזה (WORKSPACE) -->
+            <!-- עמודה מרכזית: עמדת ההכנה, ההגזה והטעמים (WORKSPACE) -->
             <section class="panel-column workspace-panel">
-                <h2 class="panel-title">BAR STATION / עמדת ההגשה וההגזה</h2>
+                <h2 class="panel-title">BAR STATION / עמדת ההגשה והטעמים</h2>
 
                 <!-- הזמנות לקוחות פעילים -->
                 <div class="orders-display" id="orders-container">
@@ -235,11 +235,65 @@
                     </div>
                 </div>
 
+                <!-- תחנת הטעמים המובנית - נגישה ומידיית ישירות מעל כפתור ההגשה! -->
+                <div class="flavor-station">
+                    <div class="station-title">FLAVOR STATION / תחנת טעמים (לחץ לבחירת סירופ)</div>
+                    <div class="flavors-shelf">
+                        <!-- בקבוק 1: Pepsi ZERO -->
+                        <div class="flavor-bottle-wrapper" data-flavor="pepsi" draggable="true" title="פפסי ZERO (לחץ או גרור)">
+                            <div class="flavor-real-img-box">
+                                <img src="syrup_pepsi.png" alt="SodaStream Pepsi Zero Syrup" class="flavor-real-img">
+                            </div>
+                            <span class="flavor-label-he">פפסי ZERO</span>
+                        </div>
+
+                        <!-- בקבוק 2: 7UP ZERO -->
+                        <div class="flavor-bottle-wrapper" data-flavor="7up" draggable="true" title="7UP ZERO (לחץ או גרור)">
+                            <div class="flavor-real-img-box">
+                                <img src="syrup_7up.png" alt="SodaStream 7up Syrup" class="flavor-real-img">
+                            </div>
+                            <span class="flavor-label-he">7UP ZERO</span>
+                        </div>
+
+                        <!-- בקבוק 3: פטל -->
+                        <div class="flavor-bottle-wrapper" data-flavor="raspberry" draggable="true" title="פטל (לחץ או גרור)">
+                            <div class="flavor-real-img-box">
+                                <img src="syrup_raspberry.png" alt="SodaStream Raspberry Syrup" class="flavor-real-img">
+                            </div>
+                            <span class="flavor-label-he">פטל</span>
+                        </div>
+
+                        <!-- בקבוק 4: אשכולית אדומה -->
+                        <div class="flavor-bottle-wrapper" data-flavor="grapefruit" draggable="true" title="אשכולית אדומה (לחץ או גרור)">
+                            <div class="flavor-real-img-box">
+                                <img src="syrup_grapefruit.png" alt="SodaStream Grapefruit Syrup" class="flavor-real-img">
+                            </div>
+                            <span class="flavor-label-he">אשכולית אדומה</span>
+                        </div>
+
+                        <!-- בקבוק 5: לימונדה -->
+                        <div class="flavor-bottle-wrapper" data-flavor="lemonade" draggable="true" title="לימונדה (לחץ או גרור)">
+                            <div class="flavor-real-img-box">
+                                <img src="syrup_lemonade.png" alt="SodaStream Lemonade Syrup" class="flavor-real-img">
+                            </div>
+                            <span class="flavor-label-he">לימונדה</span>
+                        </div>
+
+                        <!-- בקבוק 6: פסיפלורה -->
+                        <div class="flavor-bottle-wrapper" data-flavor="passionfruit" draggable="true" title="פסיפלורה (לחץ או גרור)">
+                            <div class="flavor-real-img-box">
+                                <img src="syrup_passionfruit.png" alt="SodaStream Passionfruit Syrup" class="flavor-real-img">
+                            </div>
+                            <span class="flavor-label-he">פסיפלורה</span>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- אזור פעולות תחנה (גרירת טעמים והגשה) -->
                 <div class="workspace-actions">
                     <div class="drag-flavor-slot" id="flavor-drop-zone">
                         <div class="dashed-bottle-outline"></div>
-                        <span class="slot-text">גרור/לחץ סירופ לכאן (אחרי הגזה)</span>
+                        <span class="slot-text">סירופים שנבחרו לבקבוק:</span>
                         <div class="current-flavors-badges" id="bottle-flavors-list"></div>
                     </div>
 
@@ -290,60 +344,6 @@
 
         </main>
 
-        <!-- תחנת הטעמים התחתונה - תמונות מוצר אמיתיות של SodaStream! -->
-        <footer class="flavor-station">
-            <div class="station-title">FLAVOR STATION / תחנת טעמים רשמית</div>
-            <div class="flavors-shelf">
-                <!-- בקבוק 1: Pepsi ZERO -->
-                <div class="flavor-bottle-wrapper" data-flavor="pepsi" draggable="true" title="פפסי ZERO (לחץ או גרור)">
-                    <div class="flavor-real-img-box">
-                        <img src="syrup_pepsi.png" alt="SodaStream Pepsi Zero Syrup" class="flavor-real-img">
-                    </div>
-                    <span class="flavor-label-he">פפסי ZERO</span>
-                </div>
-
-                <!-- בקבוק 2: 7UP ZERO -->
-                <div class="flavor-bottle-wrapper" data-flavor="7up" draggable="true" title="7UP ZERO (לחץ או גרור)">
-                    <div class="flavor-real-img-box">
-                        <img src="syrup_7up.png" alt="SodaStream 7up Syrup" class="flavor-real-img">
-                    </div>
-                    <span class="flavor-label-he">7UP ZERO</span>
-                </div>
-
-                <!-- בקבוק 3: פטל -->
-                <div class="flavor-bottle-wrapper" data-flavor="raspberry" draggable="true" title="פטל (לחץ או גרור)">
-                    <div class="flavor-real-img-box">
-                        <img src="syrup_raspberry.png" alt="SodaStream Raspberry Syrup" class="flavor-real-img">
-                    </div>
-                    <span class="flavor-label-he">פטל</span>
-                </div>
-
-                <!-- בקבוק 4: אשכולית אדומה -->
-                <div class="flavor-bottle-wrapper" data-flavor="grapefruit" draggable="true" title="אשכולית אדומה (לחץ או גרור)">
-                    <div class="flavor-real-img-box">
-                        <img src="syrup_grapefruit.png" alt="SodaStream Grapefruit Syrup" class="flavor-real-img">
-                    </div>
-                    <span class="flavor-label-he">אשכולית אדומה</span>
-                </div>
-
-                <!-- בקבוק 5: לימונדה -->
-                <div class="flavor-bottle-wrapper" data-flavor="lemonade" draggable="true" title="לימונדה (לחץ או גרור)">
-                    <div class="flavor-real-img-box">
-                        <img src="syrup_lemonade.png" alt="SodaStream Lemonade Syrup" class="flavor-real-img">
-                    </div>
-                    <span class="flavor-label-he">לימונדה</span>
-                </div>
-
-                <!-- בקבוק 6: פסיפלורה -->
-                <div class="flavor-bottle-wrapper" data-flavor="passionfruit" draggable="true" title="פסיפלורה (לחץ או גרור)">
-                    <div class="flavor-real-img-box">
-                        <img src="syrup_passionfruit.png" alt="SodaStream Passionfruit Syrup" class="flavor-real-img">
-                    </div>
-                    <span class="flavor-label-he">פסיפלורה</span>
-                </div>
-            </div>
-        </footer>
-
     </div>
 
     <!-- מודאל הוראות משחק -->
@@ -354,7 +354,7 @@
                 <ol>
                     <li><strong>קבלת הזמנות:</strong> הלקוחות מגיעים בראש המסך ומבקשים משקה מוגז בדרגת הגזה מסוימת ובטעמי סירופ רשמיים.</li>
                     <li><strong>הגזת המים:</strong> לחץ על כפתור <code>PUSH</code> במכשיר ה-TERRA/ART (או על כפתור 1-3 ב-E-TERRA).</li>
-                    <li><strong>הוספת סירופ (חובה לאחר הגזה!):</strong> לחץ או גרור בקבוק סירופ מתחנת הטעמים אל הבקבוק המוגז.</li>
+                    <li><strong>הוספת סירופ (חובה לאחר הגזה!):</strong> לחץ על בקבוק סירופ מתחנת הטעמים.</li>
                     <li><strong>הגשה:</strong> לחץ על <code>הגש משקה</code> כדי לקבל מטבעות ויהלומים!</li>
                     <li><strong>החלפת בלון CO₂:</strong> כשהבלון מתרוקן, לחץ על הבלון או על כפתור ההחלפה המהירה להחלפת בלון Quick Connect חדש!</li>
                 </ol>
