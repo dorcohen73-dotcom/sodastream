@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SodaStream Tycoon - סודהסטרים טייקון</title>
+    
+    <!-- פונטים מודרניים Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+    
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- בועות צפות ברקע -->
+    <canvas id="bubble-bg-canvas"></canvas>
+
+    <div class="game-container">
+        
+        <!-- סרגל עליון (Header Bar) -->
+        <header class="top-bar">
+            <div class="logo-container">
+                <span class="logo-main">SodaStream</span>
+                <span class="logo-sub">TYCOON</span>
+            </div>
+            
+            <a href="https://sodastream.co.il" target="_blank" rel="noopener noreferrer" class="official-site-link-btn" title="עבור לאתר סודהסטרים הרשמי">
+                🌐 לאתר SodaStream הרשמי
+            </a>
+
+            <div class="stats-container">
+                <div class="stat-box lives-box">
+                    <span class="lives-hearts" id="lives-container">
+                        <span class="heart active">♥</span>
+                        <span class="heart active">♥</span>
+                        <span class="heart active">♥</span>
+                    </span>
+                    <span>LIVES</span>
+                </div>
+
+                <div class="stat-box diamonds-box">
+                    <span class="stat-icon">💎</span>
+                    <span id="diamonds-count">0</span>
+                </div>
+
+                <div class="stat-box coins-box">
+                    <span class="stat-icon">🪙</span>
+                    <span id="coins-count">0</span>
+                    <span class="total-worth-badge" id="total-worth-display" title="שווי כולל כולל מכשירים">(שווי: 0)</span>
+                </div>
+            </div>
+        </header>
+
+        <!-- אזור המשחק הראשי (3 עמודות) -->
+        <main class="game-grid">
+
+            <!-- עמודה שמאלית: חנות מכשירים ושדרוגים -->
+            <section class="panel-column shop-panel">
+                <h2 class="panel-title">DEVICES / מכשירים</h2>
+                
+                <div class="devices-list" id="devices-list">
+                    <!-- TERRA (מכשיר יסוד) -->
+                    <div class="device-card active owned" data-device="terra" data-price="0">
+                        <div class="device-image-container terra-glow">
+                            <img src="device_terra.png" alt="SodaStream Terra" class="device-real-img">
+                            <span class="device-status-badge">פעיל</span>
+                        </div>
+                        <div class="device-info">
+                            <h3>TERRA</h3>
+                            <p class="device-desc">מכשיר ידני. הגזה בלחיצות קליק בודדות.</p>
+                            <span class="device-price-tag">ברשותך</span>
+                        </div>
+                    </div>
+
+                    <!-- ART (ידית ניטרול מיוחדת) -->
+                    <div class="device-card locked" data-device="art" data-price="2500">
+                        <div class="device-image-container art-glow">
+                            <img src="device_art.png" alt="SodaStream Art" class="device-real-img">
+                            <span class="device-status-badge">🪙 2,500</span>
+                        </div>
+                        <div class="device-info">
+                            <h3>ART</h3>
+                            <p class="device-desc">ידית סטיילינג נוחה. מושך לקוחות VIP עשירים!</p>
+                            <span class="device-price-tag">🪙 2,500</span>
+                        </div>
+                    </div>
+
+                    <!-- E-TERRA (חשמלי עם 3 רמות) -->
+                    <div class="device-card locked" data-device="eterra" data-price="5000">
+                        <div class="device-image-container eterra-glow">
+                            <img src="device_eterra.png" alt="SodaStream E-Terra" class="device-real-img">
+                            <span class="device-status-badge">🪙 5,000</span>
+                        </div>
+                        <div class="device-info">
+                            <h3>E-TERRA</h3>
+                            <p class="device-desc">מכשיר חשמלי אוטומטי! 3 דרגות הגזה בלחיצה.</p>
+                            <span class="device-price-tag">🪙 5,000</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="shop-footer">
+                    <button class="shop-btn-indicator">🛒 חנות המשחק</button>
+                </div>
+            </section>
+
+            <!-- עמודה מרכזית: תחנת הכנת המשקאות והגזה (WORKSTATION) -->
+            <section class="panel-column workspace-panel">
+                
+                <!-- התראת אזהרה בולטת: חובת הגזה לפני סירופ -->
+                <div id="syrup-warning-banner" class="syrup-warning-banner">
+                    <span class="warning-icon">⚠️</span>
+                    <div class="warning-text-group">
+                        <strong class="warning-title">אזהרת SODASTREAM!</strong>
+                        <span class="warning-desc">חובה להגיז את המים ב-PUSH לפני הוספת הסירופ!</span>
+                    </div>
+                </div>
+
+                <!-- הזמנות לקוחות פעילים -->
+                <div class="orders-display" id="orders-container">
+                    <!-- ייטען דינמית ע"י game.js -->
+                </div>
+
+                <!-- עמדת המכשיר והבקבוק האינטראקטיבי -->
+                <div class="sodastream-station-wrapper">
+                    
+                    <!-- מכולת המכשיר בפרונט -->
+                    <div class="interactive-machine-container" id="machine-fizz-clickable-area">
+                        
+                        <!-- תמונת המכשיר האמיתי בפרונט -->
+                        <img id="active-machine-real-img" src="device_terra.png" alt="SodaStream Active Device" class="active-machine-front-img">
+
+                        <!-- כפתור PUSH מעוצב מעל ראש המכשיר -->
+                        <button class="manual-fizz-btn-large" id="terra-fizz-button">
+                            <span>🫧 PUSH</span>
+                        </button>
+
+                        <!-- בקבוק המים בתוך פתח המכשיר -->
+                        <div class="bottle-slot-container" id="bottle-dropzone-area">
+                            <div class="sodastream-bottle" id="active-bottle">
+                                <div class="bottle-cap"></div>
+                                <div class="bottle-neck"></div>
+                                <div class="bottle-body">
+                                    <div class="bottle-liquid" id="bottle-water"></div>
+                                    <div class="foam-layer" id="bottle-foam"></div>
+                                    <div class="bubbles-emitter" id="bottle-bubbles"></div>
+                                    <div class="flavor-overlay" id="bottle-flavor-color"></div>
+                                    <div class="bottle-brand">sodastream</div>
+                                </div>
+                                <div class="bottle-bottom"></div>
+                            </div>
+                        </div>
+
+                        <!-- כפתור ריקון בקבוק מתחת למכשיר -->
+                        <button class="empty-bottle-btn" id="empty-bottle-btn" title="רוקן בקבוק מים">🗑️ רוקן בקבוק</button>
+
+                        <!-- בקרים ייחודיים ל-ART ו-E-TERRA -->
+                        <div class="machine-controls">
+                            <!-- ידית ל-ART -->
+                            <div class="art-handle-container" id="art-handle-wrapper" style="display: none;">
+                                <div class="art-handle-shaft" id="art-lever">
+                                    <div class="art-handle-knob"></div>
+                                </div>
+                                <span class="art-handle-hint">משוך ידית!</span>
+                            </div>
+
+                            <!-- פנל 3 כפתורים מעוצבים ל-E-TERRA -->
+                            <div class="e-terra-buttons-panel" id="e-terra-panel" style="display: none;">
+                                <button class="e-btn" data-level="1">
+                                    <span class="e-btn-led"></span>
+                                    <span>🫧 1</span>
+                                </button>
+                                <button class="e-btn" data-level="2">
+                                    <span class="e-btn-led"></span>
+                                    <span>🫧🫧 2</span>
+                                </button>
+                                <button class="e-btn" data-level="3">
+                                    <span class="e-btn-led"></span>
+                                    <span>🫧🫧🫧 3</span>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- תחנת בלון גז CO2 וסרגל ליטרים -->
+                    <div class="co2-cylinder-station">
+                        <div class="co2-meter-container">
+                            <span class="co2-meter-label">CO₂</span>
+                            <span class="co2-meter-value" id="co2-liters">60L</span>
+                            <div class="co2-progress-bar-bg">
+                                <div class="co2-progress-bar-fill" id="co2-fill" style="height: 100%;"></div>
+                                <div class="co2-bar-markers">
+                                    <span>60</span>
+                                    <span>30</span>
+                                    <span>0</span>
+                                </div>
+                            </div>
+                            <span class="co2-meters-unit">LITERS</span>
+                        </div>
+
+                        <!-- בלון גז ורוד אינטראקטיבי -->
+                        <div class="pink-cylinder-container">
+                            <div class="pink-cylinder-track">
+                                <div class="pink-cylinder" id="interactive-cylinder" draggable="true" title="לחץ או גרור להחלפת בלון">
+                                    <div class="cylinder-cap"></div>
+                                    <div class="cylinder-neck"></div>
+                                    <div class="cylinder-body">
+                                        <span class="cylinder-brand">sodastream</span>
+                                        <span class="cylinder-info">Quick Connect</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="cylinder-dropzone" id="cylinder-dropzone">
+                                <span class="dropzone-text">גרור לכאן להסרה!</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- התראת חוסר בגז + כפתור החלפה מהיר בלחיצה אחת! -->
+                <div class="gas-alert-overlay" id="gas-alert-panel" style="display: none;">
+                    <div class="gas-alert-card">
+                        <div class="gas-alert-icon">⚠️</div>
+                        <h3>נגמר הגז בבלון!</h3>
+                        <p class="low-gas-liters">0L CO₂</p>
+                        <p class="gas-instruction">לחץ על הכפתור למטה להחלפת בלון Quick Connect חדש!</p>
+                        
+                        <button class="quick-replace-gas-btn" id="quick-replace-gas-btn">
+                            🔄 החלף בלון חדש עכשיו!
+                        </button>
+                    </div>
+                </div>
+
+                <!-- אזור פעולות תחנה (גרירת טעמים והגשה) -->
+                <div class="workspace-actions">
+                    <div class="drag-flavor-slot" id="flavor-drop-zone">
+                        <div class="dashed-bottle-outline"></div>
+                        <span class="slot-text">גרור/לחץ סירופ לכאן (אחרי הגזה)</span>
+                        <div class="current-flavors-badges" id="bottle-flavors-list"></div>
+                    </div>
+
+                    <div class="serve-station">
+                        <div class="glass-container">
+                            <div class="glass-rim"></div>
+                            <div class="ice-cubes">
+                                <span class="ice"></span>
+                                <span class="ice"></span>
+                            </div>
+                        </div>
+                        <button class="serve-btn" id="serve-drink-btn">
+                            <span>הגש משקה</span>
+                            <span>🥤</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- עמודה ימנית: טבלת מובילים וסטטיסטיקה (LEADERBOARD) -->
+            <section class="panel-column leaderboard-panel">
+                <h2 class="panel-title">WEEKLY LEADERBOARD / טבלת מובילים</h2>
+
+                <div class="leaderboard-container">
+                    <ul class="leaderboard-list" id="leaderboard-list-ul">
+                        <!-- ייטען דינמית ע"י game.js -->
+                    </ul>
+
+                    <div class="leaderboard-countdown">
+                        <span>ENDS IN: 3d 14h 22m</span>
+                    </div>
+                </div>
+
+                <div class="player-session-stats">
+                    <span class="stats-sub-title">הישג נוכחי</span>
+                    <div class="session-stat-row">
+                        <span>משקאות שהוכנו:</span>
+                        <strong id="stats-drinks-made">0</strong>
+                    </div>
+                    <div class="session-stat-row">
+                        <span>בונוסי מהירות:</span>
+                        <strong id="stats-speed-bonuses">0</strong>
+                    </div>
+                    <div class="session-stat-row">
+                        <span>רמת הגזה נוכחית:</span>
+                        <strong id="stats-fizz-level" class="fizz-tag-0">ללא גז</strong>
+                    </div>
+                </div>
+
+                <button class="instructions-btn" id="show-instructions-btn">❓ הוראות משחק</button>
+            </section>
+
+        </main>
+
+        <!-- תחנת הטעמים התחתונה - תמונות מוצר אמיתיות של SodaStream! -->
+        <footer class="flavor-station">
+            <div class="station-title">FLAVOR STATION / תחנת טעמים רשמית</div>
+            <div class="flavors-shelf">
+                
+                <!-- PEPSI ZERO SUGAR -->
+                <div class="flavor-bottle-wrapper" data-flavor="pepsi" draggable="true" title="פפסי ZEROSUGAR">
+                    <div class="flavor-real-img-box">
+                        <img src="syrup_pepsi.png" alt="SodaStream Pepsi Zero" class="flavor-real-img">
+                    </div>
+                    <span class="flavor-label-he">פפסי ZERO</span>
+                </div>
+
+                <!-- 7UP ZERO SUGAR -->
+                <div class="flavor-bottle-wrapper" data-flavor="7up" draggable="true" title="7UP ZEROSUGAR">
+                    <div class="flavor-real-img-box">
+                        <img src="syrup_7up.png" alt="SodaStream 7UP Zero" class="flavor-real-img">
+                    </div>
+                    <span class="flavor-label-he">7UP ZERO</span>
+                </div>
+
+                <!-- RASPBERRY / פטל -->
+                <div class="flavor-bottle-wrapper" data-flavor="raspberry" draggable="true" title="פטל דל קלוריות">
+                    <div class="flavor-real-img-box">
+                        <img src="syrup_raspberry.png" alt="SodaStream Raspberry" class="flavor-real-img">
+                    </div>
+                    <span class="flavor-label-he">פטל</span>
+                </div>
+
+                <!-- GRAPEFRUIT / אשכולית אדומה -->
+                <div class="flavor-bottle-wrapper" data-flavor="grapefruit" draggable="true" title="אשכולית אדומה">
+                    <div class="flavor-real-img-box">
+                        <img src="syrup_grapefruit.png" alt="SodaStream Red Grapefruit" class="flavor-real-img">
+                    </div>
+                    <span class="flavor-label-he">אשכולית אדומה</span>
+                </div>
+
+                <!-- LEMONADE / לימונדה -->
+                <div class="flavor-bottle-wrapper" data-flavor="lemonade" draggable="true" title="לימונדה">
+                    <div class="flavor-real-img-box">
+                        <img src="syrup_lemonade.png" alt="SodaStream Lemonade" class="flavor-real-img">
+                    </div>
+                    <span class="flavor-label-he">לימונדה</span>
+                </div>
+
+                <!-- PASSIONFRUIT / פסיפלורה -->
+                <div class="flavor-bottle-wrapper" data-flavor="passionfruit" draggable="true" title="פסיפלורה דל קלוריות">
+                    <div class="flavor-real-img-box">
+                        <img src="syrup_passionfruit.png" alt="SodaStream Passionfruit" class="flavor-real-img">
+                    </div>
+                    <span class="flavor-label-he">פסיפלורה</span>
+                </div>
+
+            </div>
+        </footer>
+
+    </div>
+
+    <!-- מודאל הוראות -->
+    <div class="modal-overlay" id="instructions-modal">
+        <div class="modal-card">
+            <h2>איך משחקים ב-SodaStream Tycoon? 🫧</h2>
+            <div class="modal-body">
+                <ol>
+                    <li><strong>קבל הזמנות:</strong> עיין בבקשות הלקוחות בראש המסך (רמת גזה וסירופ).</li>
+                    <li><strong>הגז את המים:</strong> לחץ על כפתור ה-PUSH (ב-Terra), משוך ידית (ב-Art) או לחץ דרגה (ב-E-Terra).</li>
+                    <li><strong>הוסף סירופ:</strong> לחץ או גרור סירופ מתחנת הטעמים <strong>רק לאחר הגזת המים!</strong></li>
+                    <li><strong>הגש והרווח:</strong> לחץ "הגש משקה" או לחץ ישירות על כרטיס הלקוח!</li>
+                    <li><strong>שדרג והחלף בלון:</strong> כשהגז בבלון נגמר, לחץ על הכפתור להחלפה מהירה!</li>
+                </ol>
+            </div>
+            <button class="modal-close-btn" id="close-instructions-btn">הבנתי, בוא נתחיל! 🚀</button>
+        </div>
+    </div>
+
+    <!-- מודאל סיום משחק (GAME OVER) -->
+    <div class="modal-overlay" id="gameover-modal">
+        <div class="modal-card gameover-card">
+            <span class="gameover-title">GAME OVER</span>
+            <h3>נגמרו הלילות והפסילות! 💔</h3>
+            
+            <div class="score-display-box">
+                <span class="score-label">שווי כולל (כולל מכשירים):</span>
+                <span class="score-value" id="final-score">0</span>
+                <span class="new-highscore-badge" id="new-record-badge" style="display: none;">🏆 שיא חדש!</span>
+            </div>
+
+            <div class="leaderboard-register-area">
+                <p>הכנס את שמך לטבלת המובילים השבועית:</p>
+                <div class="register-input-group">
+                    <input type="text" id="player-name-input" placeholder="שמך למשחק..." maxlength="15">
+                    <button class="save-score-btn" id="save-score-btn">שמור 🏆</button>
+                </div>
+            </div>
+
+            <button class="restart-game-btn" id="restart-game-btn">משחק חדש 🔄</button>
+        </div>
+    </div>
+
+    <script src="game.js"></script>
+</body>
+</html>

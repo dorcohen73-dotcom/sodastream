@@ -1,0 +1,1292 @@
+/* === עיצוב ממושמע ומדויק: SodaStream Tycoon === */
+:root {
+    --bg-dark: #07090d;
+    --bg-panel: rgba(14, 20, 32, 0.78);
+    --border-glow: rgba(255, 255, 255, 0.08);
+    --text-primary: #f5f6f9;
+    --text-secondary: #8e9cae;
+    
+    /* צבעי מותגים ומכשירים */
+    --color-terra: #00f0ff;
+    --color-art: #bd00ff;
+    --color-eterra: #2979ff;
+    --color-success: #00e676;
+    --color-warning: #ffb300;
+    --color-danger: #ff1744;
+    --color-diamond: #4fc3f7;
+    
+    /* אפקטים זוהרים */
+    --glow-terra: 0 0 15px rgba(0, 240, 255, 0.35);
+    --glow-art: 0 0 15px rgba(189, 0, 255, 0.35);
+    --glow-eterra: 0 0 15px rgba(41, 121, 255, 0.35);
+    --glow-green: 0 0 20px rgba(0, 230, 118, 0.5);
+    --glow-pink: 0 0 15px rgba(233, 30, 99, 0.4);
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    user-select: none;
+    -webkit-user-drag: none;
+}
+
+body {
+    font-family: 'Outfit', 'Inter', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(rgba(7, 9, 13, 0.82), rgba(7, 9, 13, 0.92)), url('bar_background.png') no-repeat center center fixed;
+    background-size: cover;
+    color: var(--text-primary);
+    height: 100vh;
+    overflow: hidden;
+    position: relative;
+    direction: rtl;
+}
+
+/* בועות צפות ברקע */
+#bubble-bg-canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 0;
+    pointer-events: none;
+    opacity: 0.25;
+}
+
+/* מיכל המשחק הראשי */
+.game-container {
+    position: relative;
+    z-index: 1;
+    max-width: 1440px;
+    height: 100vh;
+    margin: 0 auto;
+    padding: 10px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+/* סרגל עליון */
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 20px;
+    background: rgba(10, 15, 25, 0.88);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border-glow);
+    border-radius: 16px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.45);
+    flex-shrink: 0;
+}
+
+.logo-container {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.logo-main {
+    font-size: 24px;
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffffff 30%, #a1b0cb);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+.logo-sub {
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--color-eterra);
+    text-shadow: 0 0 10px rgba(41, 121, 255, 0.7);
+}
+
+.official-site-link-btn {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.15) 0%, rgba(41, 121, 255, 0.2) 100%);
+    border: 1px solid rgba(0, 240, 255, 0.35);
+    color: #00f0ff;
+    padding: 6px 14px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all 0.2s ease;
+}
+
+.official-site-link-btn:hover {
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.3) 0%, rgba(41, 121, 255, 0.4) 100%);
+    box-shadow: 0 0 12px rgba(0, 240, 255, 0.4);
+}
+
+.stats-container {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.stat-box {
+    background: rgba(0, 0, 0, 0.55);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 12px;
+    padding: 6px 14px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    font-size: 15px;
+}
+
+.coins-box { color: #ffd54f; }
+.total-worth-badge { font-size: 10.5px; color: var(--color-terra); font-weight: 800; margin-right: 4px; }
+.diamonds-box { color: var(--color-diamond); }
+.lives-box { color: #ff2a85; }
+
+.lives-hearts {
+    display: flex;
+    gap: 3px;
+    font-size: 18px;
+}
+
+/* גריד המשחק (3 עמודות) */
+.game-grid {
+    display: grid;
+    grid-template-columns: 310px 1fr 300px;
+    gap: 14px;
+    flex-grow: 1;
+    min-height: 0;
+    margin: 10px 0;
+    direction: ltr;
+}
+
+.panel-column {
+    background: var(--bg-panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-glow);
+    border-radius: 20px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.35);
+    overflow: hidden;
+    direction: rtl;
+}
+
+.panel-title {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--text-secondary);
+    letter-spacing: 0.8px;
+    margin-bottom: 10px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 6px;
+    flex-shrink: 0;
+}
+
+/* === עמודה שמאלית: מכשירים בחנות === */
+.devices-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex-grow: 1;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    padding-left: 2px;
+}
+
+.device-card {
+    background: rgba(255, 255, 255, 0.02);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    border-radius: 14px;
+    padding: 10px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    position: relative;
+}
+
+.device-card:hover {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.device-card.active { border-color: var(--color-terra); box-shadow: var(--glow-terra); }
+.device-card[data-device="art"].active { border-color: var(--color-art); box-shadow: var(--glow-art); }
+.device-card[data-device="eterra"].active { border-color: var(--color-eterra); box-shadow: var(--glow-eterra); }
+
+.device-image-container {
+    width: 65px;
+    height: 95px;
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 10px;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.08);
+    flex-shrink: 0;
+}
+
+.device-real-img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+.device-status-badge {
+    position: absolute;
+    bottom: 3px;
+    left: 50%;
+    transform: translateX(-50%);
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 6px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.device-card.active .device-status-badge { background: var(--color-success); color: #000; }
+.device-card.locked .device-status-badge { background: rgba(0, 0, 0, 0.7); color: #ffd54f; }
+
+.device-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    min-width: 0;
+}
+
+.device-info h3 {
+    font-size: 15px;
+    font-weight: 800;
+}
+
+.device-desc {
+    font-size: 10px;
+    color: var(--text-secondary);
+    line-height: 1.3;
+}
+
+.device-price-tag {
+    font-size: 10px;
+    font-weight: 800;
+    color: var(--color-terra);
+}
+
+.shop-footer {
+    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    padding-top: 8px;
+    margin-top: 6px;
+    flex-shrink: 0;
+}
+
+.shop-btn-indicator {
+    width: 100%;
+    background: rgba(27, 38, 59, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: var(--color-success);
+    border-radius: 10px;
+    padding: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    cursor: pointer;
+    text-align: center;
+}
+
+/* === עמודה מרכזית: WORKSPACE === */
+.workspace-panel {
+    background: rgba(10, 14, 22, 0.82);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    position: relative;
+    border: 1px solid rgba(255,255,255,0.08);
+}
+
+/* === התראת אזהרת סירופ === */
+.syrup-warning-banner {
+    position: absolute;
+    top: 115px;
+    left: 50%;
+    transform: translateX(-50%) scale(0.9);
+    width: 90%;
+    background: linear-gradient(135deg, rgba(255, 23, 68, 0.95) 0%, rgba(183, 28, 28, 0.98) 100%);
+    border: 2px solid #ffffff;
+    box-shadow: 0 0 30px rgba(255, 23, 68, 0.85);
+    border-radius: 16px;
+    padding: 12px 18px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.syrup-warning-banner.active {
+    opacity: 1;
+    pointer-events: auto;
+    transform: translateX(-50%) scale(1);
+    animation: warningShake 0.4s ease-in-out;
+}
+
+.warning-icon {
+    font-size: 28px;
+    animation: pulseScale 0.6s infinite;
+}
+
+.warning-text-group {
+    display: flex;
+    flex-direction: column;
+    color: #ffffff;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.6);
+}
+
+.warning-title {
+    font-size: 14px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+}
+
+.warning-desc {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.95;
+}
+
+@keyframes warningShake {
+    0%, 100% { transform: translateX(-50%) scale(1); }
+    20% { transform: translateX(-54%) scale(1.03); }
+    40% { transform: translateX(-46%) scale(1.03); }
+    60% { transform: translateX(-53%) scale(1.02); }
+    80% { transform: translateX(-47%) scale(1.02); }
+}
+
+/* === הזמנות לקוחות + פורטרטים באיכות HD מרשימים וגדולים! === */
+.orders-display {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    height: 115px;
+    flex-shrink: 0;
+}
+
+.order-card {
+    background: rgba(8, 12, 20, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 16px;
+    padding: 10px 12px;
+    display: flex;
+    gap: 12px;
+    position: relative;
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.order-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 22px rgba(0, 0, 0, 0.6);
+}
+
+.order-card.customer-arriving {
+    animation: customerArrival 0.45s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+@keyframes customerArrival {
+    0% { transform: scale(0.7) translateY(-30px); opacity: 0; }
+    70% { transform: scale(1.04) translateY(4px); opacity: 0.95; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+.customer-skip-btn {
+    position: absolute;
+    top: 4px;
+    left: 4px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: rgba(255, 23, 68, 0.25);
+    border: 1px solid rgba(255, 23, 68, 0.4);
+    color: var(--color-danger);
+    font-size: 11px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 5;
+}
+
+.order-badge {
+    position: absolute;
+    top: -8px;
+    right: 10px;
+    font-size: 8px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 6px;
+    color: #000;
+}
+.order-card.regular .order-badge { background: var(--color-terra); }
+.order-card.vip .order-badge { background: #ffd54f; }
+.order-card.mix .order-badge { background: var(--color-success); }
+
+/* פורטרט HD מרובע מעוגל מושלם בגודל 64x70 סופר מרשים! */
+.customer-avatar-box {
+    width: 64px;
+    height: 72px;
+    border-radius: 14px;
+    background: radial-gradient(circle, #1a2332 0%, #0d121c 100%);
+    border: 2px solid rgba(255, 255, 255, 0.22);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition: all 0.25s ease;
+    position: relative;
+}
+
+.order-card.vip .customer-avatar-box {
+    border-color: #ffd54f;
+    box-shadow: 0 0 16px rgba(255, 213, 79, 0.5), inset 0 0 8px rgba(255, 213, 79, 0.3);
+}
+
+.order-card.mix .customer-avatar-box {
+    border-color: #00e676;
+    box-shadow: 0 0 16px rgba(0, 230, 118, 0.5), inset 0 0 8px rgba(0, 230, 118, 0.3);
+}
+
+.customer-avatar-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 15%;
+    filter: contrast(1.08) saturate(1.1);
+    transition: transform 0.3s ease;
+}
+
+.order-card:hover .customer-avatar-img {
+    transform: scale(1.08);
+}
+
+.order-recipe-info {
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.recipe-tags { display: flex; flex-wrap: wrap; gap: 3px; }
+.recipe-tag { font-size: 8.5px; font-weight: 800; padding: 2px 6px; border-radius: 4px; color: #fff; }
+.recipe-tag.fizz-tag-1 { background: #0288d1; }
+.recipe-tag.fizz-tag-2 { background: #00b0ff; }
+.recipe-tag.fizz-tag-3 { background: #00e5ff; color: #000; }
+
+.recipe-tag.flavor-tag-pepsi { background: #0d47a1; }
+.recipe-tag.flavor-tag-7up { background: #1b5e20; }
+.recipe-tag.flavor-tag-raspberry { background: #d81b60; }
+.recipe-tag.flavor-tag-passionfruit { background: #8e24aa; }
+.recipe-tag.flavor-tag-grapefruit { background: #e91e63; }
+.recipe-tag.flavor-tag-lemonade { background: #fbc02d; color: #000; }
+
+.order-rewards { font-size: 10.5px; font-weight: 800; color: #ffd54f; }
+
+.patience-timer-bar {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 0 0 16px 16px;
+    overflow: hidden;
+}
+
+.patience-timer-fill {
+    height: 100%;
+    width: 100%;
+    background: var(--color-success);
+}
+
+/* === תחנת ההגזה המרכזית === */
+.sodastream-station-wrapper {
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    flex-grow: 1;
+    position: relative;
+    padding: 5px 0;
+    min-height: 0;
+}
+
+/* מכולת המכשיר המרכזי */
+.interactive-machine-container {
+    width: 190px;
+    height: 275px;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+}
+
+/* תמונת המכשיר האמיתי המרכזית */
+.active-machine-front-img {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 100%;
+    height: 265px;
+    object-fit: contain;
+    z-index: 1;
+    pointer-events: auto;
+    filter: drop-shadow(0 10px 25px rgba(0, 0, 0, 0.8));
+}
+
+/* כפתור PUSH מעוצב מעל ראש המכשיר */
+.manual-fizz-btn-large {
+    position: absolute;
+    top: 0px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90px;
+    height: 30px;
+    background: linear-gradient(135deg, #00f0ff 0%, #00b0ff 100%);
+    border: 2px solid #ffffff;
+    border-radius: 15px;
+    color: #000000;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    box-shadow: 0 0 18px rgba(0, 240, 255, 0.8);
+    z-index: 30;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+}
+
+.manual-fizz-btn-large:hover { transform: translateX(-50%) scale(1.06); }
+.manual-fizz-btn-large:active { transform: translateX(-50%) translateY(2px); }
+
+/* הבקבוק הממוקם בדיוק מעל הבקבוק שבתמונה בצורה נקייה ושקופה */
+.bottle-slot-container {
+    position: absolute;
+    bottom: 40px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity 0.4s ease;
+}
+
+.bottle-slot-container.flying-to-customer {
+    transform: translateX(-50%) translateY(-180px) scale(0.5);
+    opacity: 0;
+}
+
+.bottle-slot-container.entering-new-bottle {
+    animation: slideInBottle 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.sodastream-bottle {
+    width: 54px;
+    height: 135px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+}
+
+.bottle-cap {
+    width: 14px;
+    height: 8px;
+    background: transparent;
+}
+
+.bottle-neck {
+    width: 12px;
+    height: 10px;
+    background: transparent;
+}
+
+.bottle-body {
+    width: 52px;
+    height: 100px;
+    background: transparent;
+    border: 1px dashed rgba(255, 255, 255, 0.25);
+    border-radius: 12px 12px 18px 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.bottle-liquid {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    width: 44px;
+    height: 80px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 3px 3px 14px 14px;
+    z-index: 1;
+}
+
+.foam-layer {
+    position: absolute;
+    top: 10px;
+    left: 3px;
+    width: 44px;
+    height: 0px;
+    background: rgba(255, 255, 255, 0.55);
+    z-index: 2;
+    transition: height 0.4s ease;
+    border-radius: 4px;
+}
+
+.bubbles-emitter {
+    position: absolute;
+    bottom: 6px;
+    left: 3px;
+    width: 44px;
+    height: 75px;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+}
+
+.bottle-bubble {
+    position: absolute;
+    bottom: 0;
+    width: 3.5px;
+    height: 3.5px;
+    background: rgba(255, 255, 255, 0.8);
+    border-radius: 50%;
+    animation: riseUp 0.9s infinite ease-in;
+}
+
+.flavor-overlay {
+    position: absolute;
+    bottom: 3px;
+    left: 3px;
+    width: 44px;
+    height: 80px;
+    border-radius: 3px 3px 14px 14px;
+    z-index: 2;
+    opacity: 0;
+    transition: all 0.5s ease;
+    mix-blend-mode: multiply;
+}
+
+.bottle-brand {
+    position: absolute;
+    top: 35px;
+    width: 100%;
+    text-align: center;
+    font-size: 7px;
+    font-weight: 800;
+    color: rgba(255, 255, 255, 0.4);
+    z-index: 4;
+}
+
+.bottle-bottom {
+    width: 36px;
+    height: 6px;
+    background: transparent;
+}
+
+.empty-bottle-btn {
+    position: absolute;
+    bottom: -32px;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    background: rgba(255, 23, 68, 0.25);
+    border: 1px solid rgba(255, 23, 68, 0.5);
+    color: #ff5252;
+    padding: 3px 10px;
+    border-radius: 8px;
+    font-size: 9.5px;
+    font-weight: 800;
+    cursor: pointer;
+    z-index: 35;
+    transition: all 0.2s;
+}
+
+.empty-bottle-btn:hover { background: rgba(255, 23, 68, 0.5); color: #fff; box-shadow: 0 0 8px rgba(255, 23, 68, 0.4); }
+
+.machine-controls {
+    position: absolute;
+    z-index: 25;
+}
+
+.art-handle-container {
+    position: absolute;
+    right: -50px;
+    top: 40px;
+    width: 50px;
+    height: 100px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.art-handle-shaft {
+    width: 7px;
+    height: 70px;
+    background: linear-gradient(to bottom, #eeeeee, #b0bec5);
+    border-radius: 3px;
+    position: relative;
+    cursor: pointer;
+}
+
+.art-handle-knob {
+    width: 22px;
+    height: 22px;
+    background: radial-gradient(circle, #e040fb, #bd00ff);
+    border-radius: 50%;
+    position: absolute;
+    bottom: -8px;
+    left: -8px;
+}
+
+.art-handle-hint { font-size: 8px; color: var(--text-secondary); margin-top: 12px; }
+
+/* === כפתורי E-TERRA החשמלי המשודרגים עם נוריות LED === */
+.e-terra-buttons-panel {
+    position: absolute;
+    top: -15px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 8px;
+    background: rgba(5, 10, 20, 0.92);
+    padding: 6px 12px;
+    border-radius: 14px;
+    border: 1px solid rgba(41, 121, 255, 0.5);
+    box-shadow: 0 0 15px rgba(41, 121, 255, 0.4);
+}
+
+.e-btn {
+    width: 38px;
+    height: 26px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #101c30 0%, #1c355c 100%);
+    border: 1px solid #2979ff;
+    color: #ffffff;
+    font-size: 9px;
+    font-weight: 800;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+}
+
+.e-btn-led {
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: #00f0ff;
+    box-shadow: 0 0 6px #00f0ff;
+    margin-bottom: 1px;
+}
+
+.e-btn:hover {
+    transform: scale(1.08);
+    background: linear-gradient(135deg, #1c355c 0%, #2979ff 100%);
+    box-shadow: 0 0 10px rgba(41, 121, 255, 0.7);
+}
+
+/* === תחנת הבלון (CO2 Cylinder Station) === */
+.co2-cylinder-station {
+    display: flex;
+    gap: 10px;
+    height: 230px;
+    align-items: center;
+}
+
+.co2-meter-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+}
+
+.co2-meter-label { font-size: 9px; font-weight: 800; color: var(--text-secondary); }
+.co2-meter-value { font-size: 13px; font-weight: 800; color: var(--color-success); }
+
+.co2-progress-bar-bg {
+    width: 14px;
+    height: 140px;
+    background: rgba(0, 0, 0, 0.6);
+    border-radius: 6px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    position: relative;
+    display: flex;
+    flex-direction: column-reverse;
+    overflow: hidden;
+}
+
+.co2-progress-bar-fill {
+    width: 100%;
+    background: linear-gradient(to top, var(--color-danger) 0%, var(--color-success) 100%);
+    transition: height 0.4s ease;
+}
+
+.co2-bar-markers {
+    position: absolute;
+    right: -20px;
+    top: 0;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    font-size: 7px;
+    color: var(--text-secondary);
+}
+
+.co2-meters-unit { font-size: 7px; font-weight: 800; color: var(--text-secondary); }
+
+.pink-cylinder-container {
+    width: 58px;
+    height: 200px;
+    position: relative;
+}
+
+.pink-cylinder-track {
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.4);
+    border-radius: 28px;
+    border: 1px dashed rgba(255, 255, 255, 0.15);
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pink-cylinder {
+    width: 42px;
+    height: 180px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: pointer;
+    touch-action: none;
+    z-index: 10;
+}
+
+.cylinder-cap { width: 10px; height: 16px; background: #eceff1; border-radius: 3px 3px 0 0; }
+.cylinder-neck { width: 18px; height: 12px; background: #d81b60; border-radius: 3px; }
+
+.cylinder-body {
+    width: 40px;
+    height: 140px;
+    background: linear-gradient(135deg, #ec407a 0%, #c2185b 50%, #880e4f 100%);
+    border-radius: 8px 8px 18px 18px;
+    border: 1.5px solid rgba(255,255,255,0.2);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+}
+
+.cylinder-brand { font-size: 7px; font-weight: 800; text-transform: lowercase; opacity: 0.9; }
+.cylinder-info { font-size: 6px; font-weight: 600; text-align: center; margin-top: 30px; opacity: 0.75; }
+
+.cylinder-dropzone {
+    position: absolute;
+    top: 0;
+    left: -75px;
+    width: 70px;
+    height: 100%;
+    border: 2px dashed var(--color-danger);
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(255, 23, 68, 0.15);
+    opacity: 0;
+    pointer-events: none;
+}
+
+.cylinder-dropzone.active { opacity: 1; }
+.dropzone-text { font-size: 8px; color: var(--color-danger); font-weight: 800; text-align: center; }
+
+/* === התראת בלון ריק + כפתור החלפה מהיר בולט === */
+.gas-alert-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(7, 9, 13, 0.88);
+    backdrop-filter: blur(10px);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 20px;
+}
+
+.gas-alert-card {
+    background: rgba(25, 12, 22, 0.96);
+    border: 2px solid var(--color-danger);
+    border-radius: 20px;
+    padding: 24px;
+    max-width: 320px;
+    text-align: center;
+    box-shadow: 0 0 30px rgba(255, 23, 68, 0.5);
+}
+
+.gas-alert-icon { font-size: 32px; margin-bottom: 4px; }
+.low-gas-liters { font-size: 34px; font-weight: 800; color: var(--color-danger); margin: 4px 0; }
+.gas-instruction { font-size: 13px; color: var(--text-primary); margin-bottom: 16px; }
+
+.quick-replace-gas-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #00e676 0%, #00b0ff 100%);
+    border: none;
+    color: #ffffff;
+    font-size: 14px;
+    font-weight: 900;
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    box-shadow: var(--glow-green);
+    transition: all 0.2s ease;
+}
+
+.quick-replace-gas-btn:hover {
+    transform: scale(1.04);
+    filter: brightness(1.15);
+}
+
+/* === אזור פעולות תחנה === */
+.workspace-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    height: 75px;
+    flex-shrink: 0;
+    margin-top: 15px;
+}
+
+.drag-flavor-slot {
+    flex-grow: 1;
+    border: 1.5px dashed rgba(255,255,255,0.18);
+    background: rgba(0, 0, 0, 0.35);
+    border-radius: 14px;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+.drag-flavor-slot.drag-over {
+    border-color: var(--color-eterra);
+    background: rgba(41, 121, 255, 0.15);
+}
+
+.dashed-bottle-outline {
+    width: 18px;
+    height: 30px;
+    border: 1.5px dashed rgba(255, 255, 255, 0.35);
+    border-radius: 4px;
+    margin-bottom: 3px;
+}
+
+.slot-text { font-size: 10px; color: var(--text-secondary); font-weight: 700; }
+.current-flavors-badges { display: flex; gap: 4px; margin-top: 4px; }
+
+.serve-station { display: flex; gap: 10px; align-items: center; }
+
+.glass-container {
+    width: 38px;
+    height: 60px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-top: none;
+    border-radius: 0 0 10px 10px;
+    position: relative;
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.glass-rim {
+    width: 38px;
+    height: 3px;
+    border: 1.5px solid rgba(255, 255, 255, 0.35);
+    border-radius: 50%;
+    position: absolute;
+    top: -2px;
+    left: -1.5px;
+}
+
+.ice-cubes { position: absolute; bottom: 4px; width: 100%; display: flex; justify-content: center; gap: 2px; }
+.ice { width: 9px; height: 9px; background: rgba(255, 255, 255, 0.55); border-radius: 2px; }
+
+.serve-btn {
+    background: linear-gradient(135deg, #00e676 0%, #00b0ff 100%);
+    border: none;
+    color: #ffffff;
+    font-weight: 800;
+    padding: 14px 22px;
+    border-radius: 14px;
+    font-size: 16px;
+    cursor: pointer;
+    box-shadow: var(--glow-green);
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.serve-btn:hover { transform: scale(1.04); filter: brightness(1.15); }
+.serve-btn:active { transform: translateY(1px); }
+
+/* === עמודה ימנית: לוח תוצאות === */
+.leaderboard-panel { display: flex; flex-direction: column; justify-content: space-between; }
+
+.leaderboard-container {
+    background: rgba(0, 0, 0, 0.45);
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 10px;
+    flex-grow: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.leaderboard-list { list-style: none; display: flex; flex-direction: column; gap: 8px; overflow-y: auto; }
+
+.leaderboard-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 10px;
+    background: rgba(255,255,255,0.02);
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.03);
+    font-size: 13px;
+}
+
+.leaderboard-item.player-highlight {
+    background: rgba(41, 121, 255, 0.15);
+    border-color: rgba(41, 121, 255, 0.35);
+    font-weight: 800;
+}
+
+.rank-name-box { display: flex; align-items: center; gap: 6px; }
+.rank-num { font-weight: 800; color: var(--text-secondary); min-width: 14px; }
+.leaderboard-score { font-weight: 700; }
+.leaderboard-countdown { font-size: 10px; color: var(--text-secondary); text-align: center; padding-top: 6px; margin-top: 6px; border-top: 1px solid rgba(255,255,255,0.05); }
+
+.player-session-stats {
+    background: rgba(0,0,0,0.3);
+    border-radius: 14px;
+    border: 1px solid rgba(255,255,255,0.05);
+    padding: 10px;
+    margin-top: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex-shrink: 0;
+}
+
+.stats-sub-title { font-size: 11px; font-weight: 700; color: var(--text-secondary); }
+.session-stat-row { display: flex; justify-content: space-between; font-size: 11px; }
+
+.instructions-btn {
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: var(--text-primary);
+    border-radius: 8px;
+    padding: 6px;
+    font-size: 11px;
+    cursor: pointer;
+    font-weight: 700;
+}
+
+/* === תחנת הטעמים התחתונה === */
+.flavor-station {
+    background: var(--bg-panel);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border-glow);
+    border-radius: 18px;
+    padding: 8px 16px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+    flex-shrink: 0;
+}
+
+.station-title {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--text-secondary);
+    margin-bottom: 6px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+    padding-bottom: 4px;
+}
+
+.flavors-shelf {
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.flavor-bottle-wrapper {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+    cursor: grab;
+    transition: transform 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.flavor-bottle-wrapper:hover {
+    transform: translateY(-5px) scale(1.06);
+}
+
+.flavor-real-img-box {
+    width: 48px;
+    height: 92px;
+    background: radial-gradient(circle, #ffffff 30%, #f0f4f8 100%);
+    border-radius: 14px;
+    padding: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 1px solid rgba(255, 255, 255, 0.5);
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+}
+
+.flavor-bottle-wrapper:hover .flavor-real-img-box {
+    box-shadow: 0 8px 25px rgba(0, 240, 255, 0.5), 0 0 15px rgba(255, 255, 255, 0.8);
+    border-color: #00f0ff;
+}
+
+.flavor-real-img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    mix-blend-mode: multiply;
+    filter: contrast(1.05) saturate(1.1);
+}
+
+.flavor-label-he {
+    font-size: 10.5px;
+    font-weight: 800;
+    color: var(--text-primary);
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+}
+
+/* === מודאלים === */
+.modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(4, 5, 8, 0.93);
+    backdrop-filter: blur(14px);
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s ease;
+}
+
+.modal-overlay.active { opacity: 1; pointer-events: auto; }
+
+.modal-card {
+    background: #0f1522;
+    border: 1px solid rgba(41, 121, 255, 0.2);
+    border-radius: 24px;
+    padding: 28px;
+    width: 90%;
+    max-width: 450px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.65);
+}
+
+.modal-card h2 { font-size: 20px; font-weight: 800; margin-bottom: 18px; text-align: center; color: #fff; }
+.modal-body { font-size: 13px; line-height: 1.6; color: var(--text-secondary); margin-bottom: 20px; }
+.modal-body ol { padding-right: 18px; }
+.modal-body li { margin-bottom: 8px; }
+
+.modal-close-btn {
+    width: 100%;
+    background: linear-gradient(135deg, #00f0ff 0%, #2979ff 100%);
+    border: none;
+    color: #000;
+    font-weight: 800;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    cursor: pointer;
+}
+
+.gameover-card { border-color: var(--color-danger); text-align: center; }
+.gameover-title { font-size: 38px; font-weight: 800; color: var(--color-danger); display: block; margin-bottom: 6px; }
+.gameover-card h3 { font-size: 17px; color: var(--text-secondary); margin-bottom: 20px; }
+
+.score-display-box { background: rgba(0, 0, 0, 0.5); border-radius: 14px; padding: 14px; margin-bottom: 20px; position: relative; }
+.score-label { display: block; font-size: 12px; color: var(--text-secondary); margin-bottom: 4px; }
+.score-value { font-size: 36px; font-weight: 800; color: #ffd54f; }
+
+.new-highscore-badge {
+    position: absolute;
+    top: -10px;
+    right: 50%;
+    transform: translateX(50%);
+    background: var(--color-success);
+    color: #000;
+    font-size: 9px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+}
+
+.leaderboard-register-area { margin-bottom: 20px; }
+.leaderboard-register-area p { font-size: 12px; margin-bottom: 10px; color: #fff; }
+
+.register-input-group { display: flex; gap: 8px; }
+#player-name-input { flex-grow: 1; background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.1); color: #fff; padding: 10px 14px; border-radius: 10px; font-size: 13px; text-align: right; }
+.save-score-btn { background: #2979ff; border: none; color: #fff; font-weight: 800; padding: 10px 16px; border-radius: 10px; font-size: 12px; cursor: pointer; }
+.restart-game-btn { width: 100%; background: linear-gradient(135deg, #ff2a85 0%, #bd00ff 100%); border: none; color: #fff; font-weight: 800; padding: 12px; border-radius: 12px; font-size: 15px; cursor: pointer; }
+
+@keyframes slideInBottle {
+    0% { transform: translateX(-50%) translateY(50px); opacity: 0; }
+    100% { transform: translateX(-50%) translateY(0); opacity: 1; }
+}
+
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes riseUp { 0% { transform: translateY(0) scale(0.6); opacity: 0.1; } 100% { transform: translateY(-80px) scale(1.6); opacity: 0.9; } }
+@keyframes pulseScale { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+@media (max-width: 1200px) {
+    .game-grid { grid-template-columns: 280px 1fr 270px; gap: 10px; }
+}
+
+@media (max-width: 992px) {
+    body { height: auto; overflow-y: auto; }
+    .game-grid { grid-template-columns: 1fr; grid-template-rows: auto auto auto; direction: rtl; }
+    .game-container { height: auto; }
+}
