@@ -670,7 +670,6 @@ class SodaStreamTycoonGame {
             this.updateCustomersPatience();
         }, 100);
 
-        // רענון טבלת מובילים אונליין כל 30 שניות
         setInterval(() => {
             this.fetchAndRenderGlobalLeaderboard();
         }, 30000);
@@ -1206,6 +1205,13 @@ class SodaStreamTycoonGame {
 
     loseLife() {
         this.state.lives = Math.max(0, this.state.lives - 1);
+        
+        const livesBox = document.querySelector('.lives-box');
+        if (livesBox) {
+            livesBox.style.animation = 'warningShake 0.4s ease';
+            setTimeout(() => livesBox.style.animation = 'none', 450);
+        }
+
         this.updateUI();
 
         if (this.state.lives <= 0) {
@@ -1285,8 +1291,9 @@ class SodaStreamTycoonGame {
             livesContainer.innerHTML = '';
             for (let i = 0; i < 3; i++) {
                 const heart = document.createElement('span');
-                heart.className = `heart ${i < this.state.lives ? 'active' : ''}`;
-                heart.textContent = '♥';
+                const isActive = i < this.state.lives;
+                heart.className = `heart ${isActive ? 'active' : 'lost'}`;
+                heart.textContent = isActive ? '❤️' : '🖤';
                 livesContainer.appendChild(heart);
             }
         }
@@ -1410,7 +1417,6 @@ class SodaStreamTycoonGame {
 
         if (!Array.isArray(scores)) scores = [];
 
-        // מיון יורד לפי ניקוד אמת
         scores.sort((a, b) => b.score - a.score);
 
         ul.innerHTML = '';
@@ -1475,7 +1481,6 @@ class SodaStreamTycoonGame {
 
         if (!Array.isArray(scores)) scores = [];
 
-        // הוספת/עדכון שיא השחקן האמיתי
         const existingIdx = scores.findIndex(s => s.name === name);
         if (existingIdx !== -1) {
             if (totalScore > scores[existingIdx].score) {
@@ -1493,10 +1498,8 @@ class SodaStreamTycoonGame {
         scores.sort((a, b) => b.score - a.score);
         scores = scores.slice(0, 10);
 
-        // שמירה מקומית כגיבוי
         localStorage.setItem('sodastream_real_leaderboard', JSON.stringify(scores));
 
-        // שמירה אונליין במסד הנתונים הגלובלי בזמן אמת!
         try {
             await fetch(GLOBAL_LEADERBOARD_API, {
                 method: 'PUT',

@@ -164,8 +164,26 @@ html, body {
 
 .lives-hearts {
     display: flex;
-    gap: 3px;
-    font-size: 17px;
+    gap: 4px;
+    font-size: 18px;
+    align-items: center;
+}
+
+.heart {
+    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: inline-block;
+}
+
+.heart.active {
+    opacity: 1;
+    transform: scale(1.1);
+    filter: drop-shadow(0 0 6px rgba(255, 23, 68, 0.8));
+}
+
+.heart.lost {
+    opacity: 0.35;
+    transform: scale(0.85);
+    filter: grayscale(1);
 }
 
 /* גריד המשחק (3 עמודות במחשב, 1 בנייד) */
